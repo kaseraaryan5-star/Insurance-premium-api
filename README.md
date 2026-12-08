@@ -1,15 +1,17 @@
 # Insurance Premium Category Prediction
+
+An end-to-end ML app: a trained model served through a FastAPI backend with validated inputs, plus a Streamlit frontend. It returns the predicted premium category along with the model's confidence and class probabilities.
+
 ![App screenshot](screenshot.png)
 
-An end-to-end ML app: a trained model served through a **FastAPI** backend with validated inputs, plus a **Streamlit** frontend. It returns the predicted premium category along with the model's confidence and class probabilities.
+## 1. Problem Statement
 
-## What it does
-
-Takes a person's profile and predicts their insurance premium category (Low, Medium or High).
+Given a person's profile, predict their insurance premium category (**Low**, **Medium** or **High**).
 
 **Inputs:** age, weight (kg), height (m), annual income (LPA), smoker (yes/no), city, occupation
 
 **Derived features (computed automatically):**
+
 - `bmi` from weight and height
 - `age_group` (young, adult, middle_aged, senior)
 - `lifestyle_risk` (low, medium, high) from smoking status and BMI
@@ -17,21 +19,34 @@ Takes a person's profile and predicts their insurance premium category (Low, Med
 
 Inputs are validated with Pydantic (value ranges, allowed occupations), so bad requests are rejected before they reach the model.
 
-## Tech stack
+## 2. Architecture Diagram
 
-Python, FastAPI, Pydantic, scikit-learn, pandas, Streamlit
+```mermaid
+flowchart LR
+    U[User] --> S[Streamlit UI<br/>Frontend.py]
+    S -->|POST /predict| A[FastAPI<br/>App.py]
+    A --> V[Pydantic validation]
+    V --> F[Feature engineering<br/>bmi, age_group, lifestyle_risk, city_tier]
+    F --> M[Random Forest<br/>model.pkl]
+    M --> A
+    A -->|category, confidence, probabilities| S
+```
 
-## Project structure
+## 3. Tech Stack
+
+Python, FastAPI, Uvicorn, Pydantic, scikit-learn, pandas, Streamlit
+
+### Project structure
 
 | File | Purpose |
-|---|---|
+|------|---------|
 | `App.py` | FastAPI app, input validation, feature engineering, `/predict` endpoint |
 | `Frontend.py` | Streamlit UI |
-| `Fastapi_ml_models.py` | Feature engineering and model training (generates model.pkl) |
+| `Fastapi_ml_models.py` | Feature engineering and model training (generates `model.pkl`) |
 | `model.pkl` | Trained model |
 | `insurance.csv` | Training data |
 
-## Run locally
+## 4. Installation & Setup
 
 ```bash
 git clone https://github.com/kaseraaryan5-star/Insurance-premium-api.git
@@ -45,9 +60,13 @@ uvicorn App:app --reload
 streamlit run Frontend.py
 ```
 
-The API docs are available at `http://127.0.0.1:8000/docs`. To point the frontend to a different backend, set the `API_URL` environment variable.
+The API docs are available at http://127.0.0.1:8000/docs. To point the frontend to a different backend, set the `API_URL` environment variable.
 
-## Example request
+## 5. Working Demo
+
+Live demo: _add your link here_
+
+Example request:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/predict \
@@ -65,28 +84,47 @@ curl -X POST http://127.0.0.1:8000/predict \
 
 Response:
 
+```json
 {
   "response": {
     "predicted_category": "Low",
     "confidence": 0.78,
-    "class_probabilities": {
-      "High": 0,
-      "Low": 0.78,
-      "Medium": 0.22
-    }
+    "class_probabilities": { "High": 0, "Low": 0.78, "Medium": 0.22 }
   }
 }
+```
 
-## Model performance
+## 6. Testing Instructions
+
+Automated tests are not added yet (see Future Improvements). For now, the API can be tested manually:
+
+1. Start the backend with `uvicorn App:app --reload`.
+2. Open http://127.0.0.1:8000/docs and try the `/predict` endpoint with valid input.
+3. Send invalid input (for example `age: -5` or an unknown occupation) and confirm the API rejects it with a validation error.
+
+## 7. Evaluation Results
 
 Random Forest classifier trained on a small dataset (100 rows).
 
-- 5-fold cross-validation accuracy: 0.72 (+/- 0.12)
-- Single train/test split (`random_state=42`, 20 test rows): 0.55
+| Method | Accuracy |
+|--------|----------|
+| 5-fold cross-validation | 0.72 (+/- 0.12) |
+| Single train/test split (`random_state=42`, 20 test rows) | 0.55 |
 
-Note: with only 100 rows, scores vary a lot between splits, so treat these numbers as a rough indicator. More data is needed for a reliable estimate.
+With only 100 rows, scores vary a lot between splits, so treat these numbers as a rough indicator.
 
-## Next steps
+## 8. Limitations
+
+- Very small training set (100 rows). Results are not reliable enough for real insurance decisions.
+- Large gap between cross-validation (0.72) and the single split (0.55), which shows the high variance.
+- The reported confidence is the model's class probability and has not been calibrated.
+- Derived features (`age_group`, `lifestyle_risk`, `city_tier`) are rule-based, so the model depends on how those rules were defined.
+- This is a learning project and not a real pricing tool.
+
+## 9. Future Improvements
 
 - [ ] Dockerize the app
-- [ ] Add PyTest tests for the API
+- [ ] Add PyTest tests for the API and feature engineering
+- [ ] Add GitHub Actions to run tests on every push
+- [ ] Train on a larger dataset and report precision/recall per class
+- [ ] Deploy the app and add the live demo link
