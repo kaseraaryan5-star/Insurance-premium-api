@@ -1,13 +1,12 @@
-import pandas as pd
-import numpy as np
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split, cross_val_score
-from sklearn.preprocessing import OneHotEncoder
-from sklearn.pipeline import Pipeline
-from sklearn.compose import ColumnTransformer
-from sklearn.metrics import classification_report, accuracy_score
 from pathlib import Path
 
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import cross_val_score, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder
 
 df = pd.read_csv(Path(__file__).parent / 'insurance.csv')
 print(df.sample(5))
@@ -102,7 +101,7 @@ print("CV accuracy:", scores.mean().round(2), "+/-", scores.std().round(2))
 
 print(X_test.sample(5))
 
-import pickle 
+import pickle
 
 # Save the trained pipeline using pickle
 pickle_model_path = 'model.pkl'

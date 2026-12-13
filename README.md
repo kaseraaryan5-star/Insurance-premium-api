@@ -96,11 +96,14 @@ Response:
 
 ## 6. Testing Instructions
 
-Automated tests are not added yet (see Future Improvements). For now, the API can be tested manually:
+Run the automated tests:
 
-1. Start the backend with `uvicorn App:app --reload`.
-2. Open http://127.0.0.1:8000/docs and try the `/predict` endpoint with valid input.
-3. Send invalid input (for example `age: -5` or an unknown occupation) and confirm the API rejects it with a validation error.
+~~~bash
+pip install -r requirements-dev.txt
+python3 -m pytest -q
+~~~
+
+The tests cover a valid prediction, invalid inputs (which must return 422) and the `/health` endpoint.
 
 ## 7. Evaluation Results
 
@@ -124,7 +127,6 @@ With only 100 rows, scores vary a lot between splits, so treat these numbers as 
 ## 9. Future Improvements
 
 - [ ] Dockerize the app
-- [ ] Add PyTest tests for the API and feature engineering
 - [ ] Add GitHub Actions to run tests on every push
 - [ ] Train on a larger dataset and report precision/recall per class
 - [ ] Deploy the app and add the live demo link

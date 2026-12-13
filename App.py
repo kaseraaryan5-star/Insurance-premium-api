@@ -1,10 +1,11 @@
+import pickle
+from pathlib import Path
+from typing import Annotated, Literal
+
+import pandas as pd
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel , Field ,computed_field
-from typing import Literal , Annotated 
-import pickle
-import pandas as pd
-from pathlib import Path
+from pydantic import BaseModel, Field, computed_field
 
 # Import the ml model
 with open(Path(__file__).parent / 'model.pkl', 'rb') as f:
