@@ -1,5 +1,7 @@
 # Insurance Premium Category Prediction
 
+![tests](https://github.com/kaseraaryan5-star/Insurance-premium-api/actions/workflows/tests.yml/badge.svg)
+
 An end-to-end ML app: a trained model served through a FastAPI backend with validated inputs, plus a Streamlit frontend. It returns the predicted premium category along with the model's confidence and class probabilities.
 
 ![App screenshot](screenshot.png)
@@ -127,6 +129,5 @@ With only 100 rows, scores vary a lot between splits, so treat these numbers as 
 ## 9. Future Improvements
 
 - [ ] Dockerize the app
-- [ ] Add GitHub Actions to run tests on every push
 - [ ] Train on a larger dataset and report precision/recall per class
 - [ ] Deploy the app and add the live demo link
