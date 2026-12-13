@@ -93,3 +93,8 @@ def predict_premium(data: UserInput):
             'class_probabilities': class_probs
         }
     })
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
