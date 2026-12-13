@@ -17,7 +17,7 @@ Given a person's profile, predict their insurance premium category (**Low**, **M
 - `bmi` from weight and height
 - `age_group` (young, adult, middle_aged, senior)
 - `lifestyle_risk` (low, medium, high) from smoking status and BMI
-- `city_tier` (1, 2, 3) from the city
+- `city_tier` (1, 2, 3) from the city (ignores capitals and extra spaces, accepts names like Bengaluru)
 
 Inputs are validated with Pydantic (value ranges, allowed occupations), so bad requests are rejected before they reach the model.
 
@@ -43,6 +43,7 @@ Python, FastAPI, Uvicorn, Pydantic, scikit-learn, pandas, Streamlit
 | File | Purpose |
 |------|---------|
 | `App.py` | FastAPI app, input validation, feature engineering, `/predict` endpoint |
+| `features.py` | Feature rules shared by the API and training |
 | `Frontend.py` | Streamlit UI |
 | `Fastapi_ml_models.py` | Feature engineering and model training (generates `model.pkl`) |
 | `model.pkl` | Trained model |

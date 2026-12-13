@@ -26,3 +26,9 @@ def test_invalid_input(field, value):
 
 def test_health():
     assert client.get("/health").status_code == 200
+
+
+@pytest.mark.parametrize("city", ["mumbai", " MUMBAI ", "Bombay"])
+def test_city_spelling_does_not_change_prediction(city):
+    expected = client.post("/predict", json=VALID).json()
+    assert client.post("/predict", json={**VALID, "city": city}).json() == expected

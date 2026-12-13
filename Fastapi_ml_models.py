@@ -9,6 +9,8 @@ from sklearn.model_selection import cross_val_score, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
+import features
+
 if __name__ == "__main__":
     df = pd.read_csv(Path(__file__).parent / 'insurance.csv')
     print(df.sample(5))
@@ -17,52 +19,11 @@ if __name__ == "__main__":
 
     df_feat = df.copy()
 
-    # Feature 1 : BMI
-    df_feat['bmi'] = df_feat['weight'] / (df_feat['height']**2)
-
-    # Feature 2 : Age Group
-    def age_group(age):
-        if age < 25:
-            return 'young'
-        elif age < 45 :
-            return 'adult'
-        elif age < 60 :
-            return 'middle_aged'
-        return 'senior'
-
-    df_feat['age_group'] = df_feat['age'].apply(age_group)
-
-    # Feature 3 : Lifestyle Risk
-    def lifestyle_risk(row):
-        if row['smoker'] and row['bmi'] > 30:
-            return 'high'
-        elif row['smoker'] and row['bmi'] > 27:
-            return 'medium'
-        else: 
-            return 'low'
-
-    df_feat['lifestyle_risk'] = df_feat.apply(lifestyle_risk, axis=1)
-
-    tier_1_cities = ['Mumbai','Delhi','Bangalore','Chennai','Kolkata','Hyderabad','Pune']
-    tier_2_cities = [
-        'Jaipur','Chandigarh','Indore','Lucknow','Ranchi','Patna','Vishakhapatnam','Coimbatore',
-        'Bhopal','Nagpur','Vadodara','Surat','Rajkot','Jodhpur','Raipur','Amritsar','Varanasi',
-        'Agra','Dehradun','Mysore','Jabalpur','Guwahati','Thiruvananthapuram','Ludhiana','Nashik',
-        'Allahabad','Udaipur','Aurangabad','Hubli','Belgaum','Salem','Vijaywada','Tiruchirappalli',
-        'Bhavnagar','Gwalior','Dhanbad','Bareilly','Aligarh','Gaya','Kozhikode','Warangal',
-        'Kolhapur','Bilaspur','Jalandhar','Noida','Guntur','Asansol','Siliguri'
-    ]
-
-    # Feature 4 : City Tier
-    def city_tier(city):
-        if city in tier_1_cities:
-            return 1
-        elif city in tier_2_cities:
-            return 2
-        else:
-            return 3
-
-    df_feat['city_tier'] = df_feat['city'].apply(city_tier)
+    # Same feature rules as the API (see features.py)
+    df_feat['bmi'] = features.bmi(df_feat['weight'], df_feat['height'])
+    df_feat['age_group'] = df_feat['age'].apply(features.age_group)
+    df_feat['lifestyle_risk'] = [features.lifestyle_risk(s, b) for s, b in zip(df_feat['smoker'], df_feat['bmi'])]
+    df_feat['city_tier'] = df_feat['city'].apply(features.city_tier)
 
     print(df_feat.drop(columns=['age','weight','height','smoker','city'])[['income_lpa','occupation','bmi','age_group','lifestyle_risk','city_tier','insurance_premium_category']].sample(5))
 
