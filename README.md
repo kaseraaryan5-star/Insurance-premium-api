@@ -73,7 +73,11 @@ docker run -p 8000:8000 insurance-api
 
 ## 5. Working Demo
 
-Live demo: _add your link here_
+Live demo: https://aryan-insurance-premium.streamlit.app/
+
+API docs: https://insurance-premium-api-8qfn.onrender.com/docs
+
+The API runs on a free server, so the first request can take about a minute.
 
 Example request:
 
@@ -136,4 +140,3 @@ With only 100 rows, scores vary a lot between splits, so treat these numbers as 
 ## 9. Future Improvements
 
 - [ ] Train on a larger dataset and report precision/recall per class
-- [ ] Deploy the app and add the live demo link
