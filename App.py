@@ -1,3 +1,4 @@
+import logging
 import pickle
 from pathlib import Path
 from typing import Annotated, Literal
@@ -99,3 +100,14 @@ def predict_premium(data: UserInput):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logger = logging.getLogger("insurance_api")
+
+
+@app.middleware("http")
+async def log_requests(request, call_next):
+    response = await call_next(request)
+    logger.info("%s %s %s", request.method, request.url.path, response.status_code)
+    return response

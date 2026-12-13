@@ -64,6 +64,13 @@ streamlit run Frontend.py
 
 The API docs are available at http://127.0.0.1:8000/docs. To point the frontend to a different backend, set the `API_URL` environment variable.
 
+### Run with Docker
+
+~~~bash
+docker build -t insurance-api .
+docker run -p 8000:8000 insurance-api
+~~~
+
 ## 5. Working Demo
 
 Live demo: _add your link here_
@@ -128,6 +135,5 @@ With only 100 rows, scores vary a lot between splits, so treat these numbers as 
 
 ## 9. Future Improvements
 
-- [ ] Dockerize the app
 - [ ] Train on a larger dataset and report precision/recall per class
 - [ ] Deploy the app and add the live demo link
